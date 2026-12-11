@@ -1,14 +1,162 @@
 <!doctype html>
-<html><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
+<title>preview — github.com/pequepadawans</title>
 <style>
-  body{margin:0;background:#0d1117;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:#c9d1d9;}
-  .wrap{max-width:880px;margin:0 auto;padding:24px 16px;}
-  img{width:100%;display:block;border-radius:6px;}
-  h1{font-size:20px;font-weight:600;border-bottom:1px solid #30363d;padding-bottom:8px;}
-  p{font-size:15px;line-height:1.6;}
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #0d1117; color: #e6edf3;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mockbar {
+    background: #161b22; border-bottom: 1px solid #30363d; color: #7d8590;
+    font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    padding: 6px 16px; letter-spacing: .06em;
+  }
+  .repo { max-width: 1012px; margin: 0 auto; padding: 24px 32px 0; }
+  .crumbs { display: flex; align-items: center; gap: 8px; font-size: 20px; }
+  .crumbs a { color: #4493f8; text-decoration: none; }
+  .crumbs b { color: #e6edf3; font-weight: 600; }
+  .badge {
+    font-size: 12px; font-weight: 500; color: #7d8590; border: 1px solid #30363d;
+    border-radius: 2em; padding: 0 7px; margin-left: 8px; line-height: 18px;
+  }
+  .tabs { margin-top: 20px; border-bottom: 1px solid #30363d; display: flex; }
+  .tab {
+    display: flex; align-items: center; gap: 8px; padding: 8px 16px;
+    font-size: 14px; color: #e6edf3; border: 1px solid transparent;
+    border-bottom: 0; border-radius: 6px 6px 0 0; background: #0d1117;
+    position: relative; top: 1px;
+  }
+  .tab.active { border-color: #30363d; font-weight: 600; }
+  .content { max-width: 1012px; margin: 0 auto; padding: 24px 32px 60px; }
+
+  .markdown-body { font-size: 16px; line-height: 1.5; word-wrap: break-word; }
+  .markdown-body p { margin: 0 0 16px; }
+  .markdown-body h2 {
+    font-size: 1.5em; font-weight: 600; margin: 24px 0 16px;
+    padding-bottom: .3em; border-bottom: 1px solid #30363d; line-height: 1.25;
+  }
+  .markdown-body ul { margin: 0 0 16px; padding-left: 2em; }
+  .markdown-body li { margin: .25em 0; }
+  .markdown-body a { color: #4493f8; text-decoration: none; }
+  .markdown-body a:hover { text-decoration: underline; }
+  .markdown-body code {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 85%; padding: .2em .4em; border-radius: 6px;
+    background: rgba(110,118,129,.4);
+  }
+  .markdown-body table { border-collapse: collapse; margin: 0 0 16px; }
+  .markdown-body th, .markdown-body td { padding: 6px 13px; border: 1px solid #30363d; }
+  .markdown-body th { font-weight: 600; background: #161b22; }
+  .markdown-body tr:nth-child(2n) { background: #161b22; }
+  .markdown-body hr { height: .25em; padding: 0; margin: 24px 0; background: #30363d; border: 0; }
+  .markdown-body img { max-width: 100%; }
+  .markdown-body sub { font-size: 12px; }
+  /* GitHub alinea con align=center en el <p> */
+  .markdown-body p[align="center"] { text-align: center; }
 </style></head>
-<body><div class="wrap">
-  <h1>README preview</h1>
-  <img src="assets/hero.svg" alt="hero">
-  <p>resto del README aquí</p>
-</div></body></html>
+<body>
+  <div class="mockbar">local preview · github.com/pequepadawans (dark)</div>
+  <div class="repo">
+    <div class="crumbs">
+      <svg height="16" viewBox="0 0 16 16" width="16" fill="#7d8590" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 1 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"/></svg>
+      <a href="https://github.com/pequepadawans">pequepadawans</a>
+      <span style="color:#7d8590">/</span>
+      <b>pequepadawans</b>
+      <span class="badge">Public</span>
+    </div>
+    <div class="tabs">
+      <div class="tab active">
+        <svg height="16" viewBox="0 0 16 16" width="16" fill="#7d8590" aria-hidden="true"><path d="M0 1.75A.75.75 0 0 1 .75 1h4.253c.023 0 .044.006.062.017a.75.75 0 0 1 .123.058l1.226.612a.75.75 0 0 0 .335.079h8.5a.75.75 0 0 1 .75.75v10.75a.75.75 0 0 1-.75.75H.75a.75.75 0 0 1-.75-.75Z"/></svg>
+        README.md
+      </div>
+    </div>
+  </div>
+  <div class="content">
+    <article class="markdown-body">
+<p align="center">
+  <a href="https://pequepadawans.pages.dev">
+    <img src="assets/hero-frame.svg" alt="pequepadawans — redteam/log · offensive security" width="100%">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://pequepadawans.pages.dev"><img alt="blog — redteam.log" src="https://img.shields.io/badge/blog-redteam.log-00ff9c?style=flat-square&labelColor=0b0f12&logo=rss&logoColor=00ff9c"></a>
+  <a href="https://www.linkedin.com/in/daniel-calvo-de-toro-515922398"><img alt="LinkedIn — Daniel Calvo" src="https://img.shields.io/badge/LinkedIn-Daniel%20Calvo-00d4ff?style=flat-square&labelColor=0b0f12&logo=linkedin&logoColor=00d4ff"></a>
+  <a href="https://profile.hackthebox.com/profile/019c4c5e-28ee-726d-804e-a58e3f79b4d8"><img alt="Hack The Box — Top 100 Spain" src="https://img.shields.io/badge/Hack%20The%20Box-Top%20100%20ES-00ff9c?style=flat-square&labelColor=0b0f12&logo=hackthebox&logoColor=00ff9c"></a>
+</p>
+
+<h2>// whoami</h2>
+<p>Self-taught offensive security. Most of my time goes into <strong>Active Directory</strong>,
+<strong>Windows internals</strong> and <strong>C2 tradecraft</strong>: building the tooling I'm missing,
+breaking it, and writing down what actually worked.</p>
+<p>Certified <strong>CRTO</strong> and <strong>CPTS</strong>, plus four CyberWarfare Labs certifications
+covering Windows internals, process injection, red team infrastructure and Azure
+attack paths. Top 100 in Spain on Hack The Box.</p>
+<h2>// focus</h2>
+<ul>
+<li><strong>Active Directory</strong> — enumeration, ACL abuse, Kerberos, ADCS, trusts</li>
+<li><strong>Windows internals</strong> — process injection, direct and indirect syscalls, API unhooking</li>
+<li><strong>Evasion</strong> — AMSI/ETW bypass, payload encryption, anti-analysis</li>
+<li><strong>C2</strong> — implant design, redirectors, OPSEC</li>
+<li><strong>Cloud</strong> — Azure / Entra ID attack paths</li>
+</ul>
+<h2>// certifications</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">certification</th>
+<th style="text-align: left;">issuer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">CRTO — Certified Red Team Operator · <a href="https://pequepadawans.pages.dev/posts/crto-review">review</a></td>
+<td style="text-align: left;">Zero-Point Security</td>
+</tr>
+<tr>
+<td style="text-align: left;">CPTS — Certified Penetration Testing Specialist</td>
+<td style="text-align: left;">Hack The Box</td>
+</tr>
+<tr>
+<td style="text-align: left;">CWI-RTO — Certified Windows Internals Red Team Operator</td>
+<td style="text-align: left;">CyberWarfare Labs</td>
+</tr>
+<tr>
+<td style="text-align: left;">CPIA — Certified Process Injection Analyst</td>
+<td style="text-align: left;">CyberWarfare Labs</td>
+</tr>
+<tr>
+<td style="text-align: left;">CRT-ID — Red Team Infra Developer</td>
+<td style="text-align: left;">CyberWarfare Labs</td>
+</tr>
+<tr>
+<td style="text-align: left;">AZRTS — Azure Red Team Specialist</td>
+<td style="text-align: left;">CyberWarfare Labs</td>
+</tr>
+</tbody>
+</table>
+<h2>// selected work</h2>
+<ul>
+<li><a href="https://github.com/pequepadawans/SUPERNMAP"><code>SUPERNMAP</code></a> — concurrent nmap
+  wrapper: phased scanning, background UDP, SPACE-key live dashboard. <code>python</code></li>
+<li><a href="https://github.com/pequepadawans/Receptor"><code>Receptor</code></a> — HTTP exfiltration
+  listener for CTFs with a split-screen terminal UI. <code>python</code></li>
+</ul>
+<h2>// writing</h2>
+<ul>
+<li><code>2026-10-31</code> · <a href="https://pequepadawans.pages.dev/posts/crto-review"><strong>CRTO review</strong></a> — <code>crto</code> <code>review</code> <code>opsec</code> <code>c2</code></li>
+<li><code>2026-09-17</code> · <a href="https://pequepadawans.pages.dev/posts/hermes-ai-secretary"><strong>Hermes: self-improving AI agent on an old laptop</strong></a> — <code>ai</code> <code>agents</code> <code>self-hosted</code></li>
+<li><code>2026-07-10</code> · <a href="https://pequepadawans.pages.dev/posts/cpts-review"><strong>CPTS review</strong></a> — <code>cpts</code> <code>review</code> <code>active-directory</code></li>
+<li><code>2026-06-30</code> · <a href="https://pequepadawans.pages.dev/posts/hello-world"><strong>Hello world</strong></a> — <code>meta</code> <code>intro</code></li>
+</ul>
+<p>→ <strong><a href="https://pequepadawans.pages.dev">pequepadawans.pages.dev</a></strong></p>
+<hr />
+<p align="center">
+  <sub><code>// redteam.log</code> · open to junior red team roles · Madrid</sub>
+</p>
+    </article>
+  </div>
+</body></html>

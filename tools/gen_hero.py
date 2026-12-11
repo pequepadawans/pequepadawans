@@ -1,179 +1,331 @@
 #!/usr/bin/env python3
-"""Genera assets/hero.svg: terminal animada para el perfil de GitHub.
+"""Genera assets/hero.svg — réplica del hero de pequepadawans.pages.dev.
 
-Sin dependencias, sin fuentes externas, sin JS. Todo el movimiento es CSS/SVG
-para que funcione dentro de un <img> en GitHub.
+Composición calcada de la landing (tag, título typewriter, stats, pills,
+salida de terminal y CTA) + matrix rain animada.
+
+GitHub no ejecuta JS en un README, así que la lluvia va en SVG: cada stream es
+un <text> con un <animateTransform> (SMIL) y un begin negativo, de modo que al
+cargar ya está a media caída. Sin fuentes externas.
+
+Modos:
+  (sin args)        assets/hero.svg      versión animada (la que va al README)
+  --frame           assets/hero-frame.svg  fotograma estático t=2.8s (preview)
+  --at SEGUNDOS     assets/hero-at.svg     fotograma en el instante t (GIF)
 """
 import pathlib
+import random
+import sys
 
-W, H = 880, 300
-BG = "#0b0f12"
-BAR = "#11171c"
-LINE = "#21262d"
-TXT = "#c9d1d9"
-DIM = "#7d8590"
-LIME = "#9fef00"
+AT = None
+if "--at" in sys.argv:
+    AT = float(sys.argv[sys.argv.index("--at") + 1])
+elif "--frame" in sys.argv:
+    AT = 2.8
+
+W, H = 880, 412
+PAD = 30
+
+BG      = "#0f141c"
+LINE    = "#1f2a3a"
+LINE2   = "#2a3a52"
+FG      = "#d6e1ee"
+DIM     = "#8b9bb0"
+MUTE    = "#5a6b80"
+ACCENT  = "#00ff9c"
+ACCENT2 = "#00d4ff"
+
 MONO = ("ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, "
         "'Liberation Mono', monospace")
+SANS = ("-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, "
+        "Helvetica, Arial, sans-serif")
 
-ADV = 0.6 * 15.5  # avance aproximado de la monoespaciada
-
-X = 30
-BASE = 80
-LH = 32
+RAIN_CHARS = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホ0123456789{}[]/\\$#@*+-="
 
 
-def tw(s: str, spacing: float = 0.0) -> float:
-    return len(s) * (ADV + spacing)
+def adv(size: float, spacing: float = 0.0) -> float:
+    return 0.60 * size + spacing
 
 
-# ------------------------------------------------------------------ líneas
-lines = []
+def tw(s: str, size: float, spacing: float = 0.0) -> float:
+    return len(s) * adv(size, spacing)
 
-y = BASE
-cmd1 = "$ whoami"
-lines.append(f'  <text x="{X}" y="{y}" font-size="15.5" fill="{LIME}" mask="url(#m1)">$ whoami</text>')
 
-y += LH
-lines.append(
-    f'  <text x="{X}" y="{y}" font-size="15.5" fill="{TXT}" class="fade" style="animation-delay:.60s">'
-    f'daniel calvo<tspan fill="{DIM}"> · offensive security</tspan></text>'
-)
+def esc(s: str) -> str:
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
-y += LH + 8
-cmd2 = "$ cat focus.txt"
-lines.append(f'  <text x="{X}" y="{y}" font-size="15.5" fill="{LIME}" mask="url(#m2)">$ cat focus.txt</text>')
 
-y += LH
-lines.append(
-    f'  <text x="{X}" y="{y}" font-size="15.5" fill="{TXT}" class="fade" style="animation-delay:1.55s">'
-    f'active directory <tspan fill="{DIM}">·</tspan> windows internals '
-    f'<tspan fill="{DIM}">·</tspan> c2 <tspan fill="{DIM}">·</tspan> evasion</text>'
-)
+def clamp(x: float, lo: float = 0.0, hi: float = 1.0) -> float:
+    return max(lo, min(hi, x))
 
-y += LH + 8
-cmd3 = "$ ls ~/certs"
-lines.append(f'  <text x="{X}" y="{y}" font-size="15.5" fill="{LIME}" mask="url(#m3)">$ ls ~/certs</text>')
 
-y += LH
-certs = ["CRTO", "CPTS", "CWI-RTO", "CPIA", "CRT-ID", "AZRTS"]
-SP, SPACING = 24, 0.5
-cursor_x = X
-spans = []
-for i, c in enumerate(certs):
-    spans.append(f'<tspan x="{cursor_x:.1f}">{c}</tspan>')
-    cursor_x += tw(c, SPACING) + SP
-lines.append(
-    f'  <g class="fade" style="animation-delay:2.35s">\n'
-    f'    <text y="{y}" font-size="15.5" fill="{LIME}" letter-spacing="{SPACING}">'
-    f'{"".join(spans)}</text>\n  </g>'
-)
+def fade(delay: float, extra: str = "") -> str:
+    """Atributos de entrada: CSS en animado, opacidad horneada en modo frame."""
+    if AT is None:
+        cls = "fade" + (f" {extra}" if extra else "")
+        return f'class="{cls}" style="animation-delay:{delay}s"'
+    return f'opacity="{clamp((AT - delay) / 0.55):.3f}"'
 
-# cursor parpadeante al final de la última salida
-lines.append(
-    f'  <g class="appear" style="animation-delay:2.55s">\n'
-    f'    <rect x="{X}" y="{y + 6}" width="9" height="17" fill="{LIME}" class="blink"/>\n  </g>'
-)
 
-# ------------------------------------------------------------ máscaras typing
-def mask(mid: str, text: str, line_y: int, dur: str, delay: str, steps: int) -> str:
-    w = tw(text) + 14
-    return (
-        f'  <mask id="{mid}" maskUnits="userSpaceOnUse">\n'
-        f'    <rect class="type" x="{X}" y="{line_y - 16}" width="{w:.1f}" height="24" fill="#fff"\n'
-        f'          style="transform-origin:{X}px 0px; animation:type {dur}s steps({steps}) {delay}s both"/>\n'
-        f'  </mask>'
+# ------------------------------------------------------------------ matrix
+random.seed(23)
+streams = []
+x = 6.0
+while x < W - 6:
+    for _ in range(random.choice([1, 1, 2])):
+        n = random.randint(5, 9)
+        y0 = -random.uniform(60, 620)
+        dist = H - y0 + 24
+        dur = round(random.uniform(8.5, 15.0), 1)
+        begin = round(random.uniform(0, dur), 1)  # negativo al escribir
+        glyphs = "".join(random.choice(RAIN_CHARS) for _ in range(n))
+        streams.append(dict(x=x, y0=y0, n=n, dist=dist, dur=dur,
+                            begin=begin, glyphs=glyphs))
+    x += random.uniform(17, 27)
+
+rain = []
+for s in streams:
+    parts = []
+    for i, ch in enumerate(s["glyphs"]):
+        dy = ' dy="15"' if i else ""
+        parts.append(f'<tspan x="{s["x"]:.0f}"{dy}>{esc(ch)}</tspan>')
+    glyphs = "".join(parts)
+    if AT is None:
+        rain.append(
+            f'    <text x="{s["x"]:.0f}" y="{s["y0"]:.0f}" font-size="11.5" '
+            f'fill="url(#rfade)">{glyphs}'
+            f'<animateTransform attributeName="transform" type="translate" '
+            f'values="0 0; 0 {s["dist"]:.0f}" dur="{s["dur"]}s" begin="-{s["begin"]}s" '
+            f'repeatCount="indefinite"/></text>'
+        )
+    else:
+        phase = ((AT + s["begin"]) % s["dur"]) / s["dur"]
+        ty = s["dist"] * phase
+        rain.append(
+            f'    <text x="{s["x"]:.0f}" y="{s["y0"]:.0f}" font-size="11.5" '
+            f'fill="url(#rfade)" transform="translate(0 {ty:.1f})">{glyphs}</text>'
+        )
+
+# ---------------------------------------------------------------- contenido
+Y_TAG = 40
+Y_TITLE = 94
+Y_SUB = 126
+Y_STATS = 146
+Y_PILLS = 198
+Y_TERM = 246
+TERM_H = 90
+Y_CTA = 352
+
+title = "offensive security."
+subtitle = "HTB writeups, red team projects and offensive security research."
+
+# --- stats
+stats = [("6", "CERTS"), ("2", "TOOLS"), ("4", "POSTS")]
+stats_svg = ""
+sx = PAD
+NUM_FS, LBL_FS, LBL_LS = 20, 9.5, 1.6
+for num, lbl in stats:
+    pad_x, gap = 13, 7
+    bw = pad_x * 2 + tw(num, NUM_FS) + gap + tw(lbl, LBL_FS, LBL_LS)
+    stats_svg += (
+        f'  <rect x="{sx}" y="{Y_STATS}" width="{bw:.1f}" height="36" rx="6" '
+        f'fill="#0f141c" fill-opacity="0.72" stroke="{LINE}"/>\n'
+        f'  <text x="{sx + pad_x}" y="{Y_STATS + 24}" font-size="{NUM_FS}" '
+        f'font-weight="700" fill="{ACCENT}">{num}</text>\n'
+        f'  <text x="{sx + pad_x + tw(num, NUM_FS) + gap:.1f}" y="{Y_STATS + 23}" '
+        f'font-size="{LBL_FS}" letter-spacing="{LBL_LS}" fill="{MUTE}">{lbl}</text>\n'
     )
+    sx += bw + 10
 
+# --- pills
+pills = ["$ whoami", "$ ls ~/certs"]
+PILL_FS = 12.5
+pill_svg = ""
+px = PAD
+for p in pills:
+    pad_x = 12
+    pw = tw(p, PILL_FS) + pad_x * 2
+    pill_svg += (
+        f'  <rect x="{px:.1f}" y="{Y_PILLS}" width="{pw:.1f}" height="32" rx="16" '
+        f'fill="#141b25" stroke="{LINE2}"/>\n'
+        f'  <text x="{px + pad_x:.1f}" y="{Y_PILLS + 21}" font-size="{PILL_FS}" '
+        f'fill="{DIM}"><tspan fill="{ACCENT}">$</tspan> {esc(p[2:])}</text>\n'
+    )
+    px += pw + 8
 
-masks = "\n".join([
-    mask("m1", cmd1, BASE, ".40", ".10", 9),
-    mask("m2", cmd2, BASE + 2 * LH + 8, ".45", "1.00", 15),
-    mask("m3", cmd3, BASE + 4 * LH + 16, ".35", "1.90", 13),
-])
+# --- terminal
+term_svg = (
+    f'  <rect x="{PAD}" y="{Y_TERM}" width="{W - 2 * PAD}" height="{TERM_H}" rx="6" '
+    f'fill="#000000" fill-opacity="0.40" stroke="{LINE}"/>\n'
+    f'  <text x="{PAD + 14}" y="{Y_TERM + 24}" font-size="12.5" fill="{ACCENT}">'
+    f'<tspan fill="{ACCENT2}">$</tspan> ls ~/certs</text>\n'
+    f'  <text x="{PAD + 14}" y="{Y_TERM + 42}" font-size="12.5" fill="{DIM}">'
+    f'crto.pem        cpts.pem        cwi-rto.pem</text>\n'
+    f'  <text x="{PAD + 14}" y="{Y_TERM + 60}" font-size="12.5" fill="{DIM}">'
+    f'cpia.pem        crt-id.pem      azrts.pem</text>\n'
+    f'  <text x="{PAD + 14}" y="{Y_TERM + 78}" font-size="12.5" fill="{ACCENT2}">$</text>'
+)
 
-# ------------------------------------------------------------ panel derecho
-PX = 620
-panel = f"""  <line x1="588" y1="66" x2="588" y2="252" stroke="{LINE}" stroke-width="1"/>
-  <text x="{PX}" y="84" font-size="10" fill="{DIM}" letter-spacing="2.4">STATUS</text>
-  <circle cx="{PX + 4}" cy="106" r="4" fill="{LIME}">
-    <animate attributeName="opacity" values="1;.25;1" dur="2.4s" repeatCount="indefinite"/>
-  </circle>
-  <text x="{PX + 16}" y="111" font-size="13" fill="{TXT}">open to work</text>
+# --- CTA
+cta_txt = "read the log"
+CTA_FS = 12.5
+cta_w = tw(cta_txt, CTA_FS) + 46
+arrow = (
+    f'<path d="M0 0h9M5.6 -3.4 9 0 5.6 3.4" transform="translate({PAD + 15} {Y_CTA + 19})" '
+    f'fill="none" stroke="#001a10" stroke-width="1.7" stroke-linecap="round" '
+    f'stroke-linejoin="round"/>'
+)
+cta_svg = (
+    f'  <rect x="{PAD}" y="{Y_CTA}" width="{cta_w:.1f}" height="38" rx="6" fill="{ACCENT}"/>\n'
+    f'  {arrow}\n'
+    f'  <text x="{PAD + 33}" y="{Y_CTA + 24}" font-size="{CTA_FS}" font-weight="700" '
+    f'fill="#001a10">{esc(cta_txt)}</text>\n'
+    f'  <text x="{PAD + cta_w + 16:.1f}" y="{Y_CTA + 24}" font-size="11.5" '
+    f'fill="{MUTE}" letter-spacing="0.4">// pequepadawans.pages.dev</text>'
+)
 
-  <text x="{PX}" y="148" font-size="10" fill="{DIM}" letter-spacing="2.4">LOCATION</text>
-  <text x="{PX}" y="172" font-size="13" fill="{TXT}">Madrid, ES</text>
+# ------------------------------------------------------------- typewriter
+TITLE_FS = 40
+title_w = tw(title, TITLE_FS) + 22
 
-  <text x="{PX}" y="208" font-size="10" fill="{DIM}" letter-spacing="2.4">HACK THE BOX</text>
-  <text x="{PX}" y="232" font-size="13" fill="{TXT}">Top 100 <tspan fill="{DIM}">·</tspan> Spain</text>"""
+if AT is None:
+    mask_attr = (
+        f'class="type" x="{PAD}" y="{Y_TITLE - 34}" width="{title_w:.1f}" height="48" fill="#fff" '
+        f'style="transform-origin:{PAD}px 0px; animation:type 1.15s steps(19) .30s both"'
+    )
+    caret_attrs = 'class="fade blink" style="animation-delay:1.45s"'
+    sweep_attrs = ('class="sweep" y="0" opacity="0"')
+else:
+    q = clamp((AT - 0.30) / 1.15)
+    q = int(q * 19) / 19
+    mask_attr = (f'x="{PAD}" y="{Y_TITLE - 34}" width="{title_w * q:.1f}" height="48" '
+                 f'fill="#fff"')
+    caret_on = AT > 1.45 and ((AT - 1.45) % 1.1) < 0.55
+    caret_attrs = f'opacity="{1 if caret_on else 0}"'
+    p = (AT % 7.5) / 7.5
+    if p < 0.12:
+        sop = 0.55 * (p / 0.12)
+    elif p > 0.88:
+        sop = 0.55 * (1 - (p - 0.88) / 0.12)
+    else:
+        sop = 0.55
+    sweep_attrs = f'y="{p * (H - 2):.1f}" opacity="{sop:.3f}"'
 
 svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}"
-     viewBox="0 0 {W} {H}" role="img" aria-label="pequepadawans — offensive security">
-  <title>pequepadawans — offensive security</title>
+     viewBox="0 0 {W} {H}" role="img"
+     aria-label="pequepadawans — redteam/log · offensive security">
+  <title>pequepadawans — redteam/log · offensive security</title>
   <style>
     text {{ font-family: {MONO}; }}
-    /* Sin opacity:0 en la clase: si el navegador no ejecuta animaciones,
-       el texto queda visible en vez de desaparecer. */
-    .fade   {{ animation: fade .45s ease-out both; }}
-    .appear {{ animation: fade .01s linear both; }}
-    .blink  {{ animation: blink 1.1s steps(1) infinite; }}
-    .type   {{ transform-box: view-box; }}
+    .sans {{ font-family: {SANS}; }}
+    .fade  {{ animation: fade .55s ease-out both; }}
+    .blink {{ animation: blink 1.1s steps(1) infinite; }}
+    .type  {{ transform-box: view-box; }}
+    .sweep {{ animation: sweep 7.5s linear infinite; }}
     @keyframes fade  {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
     @keyframes blink {{ 0%, 49%   {{ opacity: 1; }}
                         50%, 100% {{ opacity: 0; }} }}
     @keyframes type  {{ from {{ transform: scaleX(0); }}
                         to   {{ transform: scaleX(1); }} }}
-    @keyframes scan  {{ from {{ transform: translateY(0); }}
-                        to   {{ transform: translateY(220px); }} }}
+    @keyframes sweep {{ 0%   {{ transform: translateY(0);      opacity: 0; }}
+                        12%  {{ opacity: .55; }}
+                        88%  {{ opacity: .55; }}
+                        100% {{ transform: translateY({H - 2}px); opacity: 0; }} }}
     @media (prefers-reduced-motion: reduce) {{
-      .fade, .appear {{ animation: none; }}
-      .blink, .scan  {{ animation: none; }}
-      .type          {{ animation: none; transform: none; }}
+      .fade, .blink, .sweep {{ animation: none; }}
+      .type {{ animation: none; transform: none; }}
+      .rain {{ display: none; }}
     }}
   </style>
 
   <defs>
-    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="{LIME}" stop-opacity="0.10"/>
-      <stop offset="1" stop-color="{LIME}" stop-opacity="0"/>
+    <radialGradient id="glow-a" cx="1" cy="0" r="1">
+      <stop offset="0" stop-color="{ACCENT}" stop-opacity="0.10"/>
+      <stop offset="0.6" stop-color="{ACCENT}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-b" cx="0" cy="1" r="1">
+      <stop offset="0" stop-color="{ACCENT2}" stop-opacity="0.07"/>
+      <stop offset="0.6" stop-color="{ACCENT2}" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rfade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="{ACCENT}" stop-opacity="0.38"/>
+      <stop offset="0.35" stop-color="{ACCENT}" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="{ACCENT}" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="scan" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="{LIME}" stop-opacity="0"/>
-      <stop offset="0.5" stop-color="{LIME}" stop-opacity="0.30"/>
-      <stop offset="1" stop-color="{LIME}" stop-opacity="0"/>
+    <linearGradient id="sweep-line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="{ACCENT}" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="{ACCENT}" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="{ACCENT}" stop-opacity="0"/>
     </linearGradient>
-    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
-      <path d="M24 0H0V24" fill="none" stroke="#161d23" stroke-width="1"/>
-    </pattern>
-    <clipPath id="body">
-      <rect x="1" y="37" width="{W - 2}" height="{H - 38}" rx="13"/>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="0.75" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0.15"/>
+    </linearGradient>
+    <mask id="rainmask" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}">
+      <rect x="0" y="0" width="{W}" height="{H}" fill="url(#edge)"/>
+    </mask>
+    <clipPath id="panel">
+      <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12"/>
     </clipPath>
-{masks}
+    <mask id="mTitle" maskUnits="userSpaceOnUse">
+      <rect {mask_attr}/>
+    </mask>
+    <filter id="soft" x="-20%" y="-200%" width="140%" height="500%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
   </defs>
 
-  <!-- ventana -->
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14"
-        fill="{BG}" stroke="{LINE}" stroke-width="1"/>
-  <path d="M0.5 14.5A14 14 0 0 1 14.5 0.5h{W - 29}a14 14 0 0 1 14 14V37H0.5Z" fill="{BAR}"/>
-  <line x1="1" y1="37.5" x2="{W - 1}" y2="37.5" stroke="{LINE}" stroke-width="1"/>
+  <!-- panel -->
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" fill="{BG}" stroke="{LINE}"/>
 
-  <!-- chrome -->
-  <circle cx="22" cy="19" r="5.5" fill="#ff5f56"/>
-  <circle cx="41" cy="19" r="5.5" fill="#ffbd2e"/>
-  <circle cx="60" cy="19" r="5.5" fill="#27c93f"/>
-  <text x="{W / 2}" y="23" font-size="11.5" fill="{DIM}" text-anchor="middle">pequepadawans@github: ~</text>
+  <g clip-path="url(#panel)">
+    <rect x="0" y="0" width="{W}" height="{H}" fill="url(#glow-a)"/>
+    <rect x="0" y="0" width="{W}" height="{H}" fill="url(#glow-b)"/>
 
-  <g clip-path="url(#body)">
-    <rect x="1" y="38" width="{W - 2}" height="{H - 39}" fill="url(#grid)" opacity="0.55"/>
-    <rect x="1" y="38" width="420" height="200" fill="url(#glow)"/>
-    <rect class="scan" x="1" y="38" width="{W - 2}" height="34" fill="url(#scan)" opacity="0.13"/>
-{chr(10).join(lines)}
-{panel}
+    <!-- matrix rain -->
+    <g class="rain" mask="url(#rainmask)">
+{chr(10).join(rain)}
+    </g>
+
+    <!-- tag -->
+    <text x="{PAD}" y="{Y_TAG}" font-size="10.5" fill="{MUTE}" letter-spacing="2"
+          {fade(0.08)}>// ~/redteam.log</text>
+
+    <!-- título -->
+    <text x="{PAD}" y="{Y_TITLE}" font-size="{TITLE_FS}" font-weight="700" fill="{ACCENT}"
+          mask="url(#mTitle)">{esc(title)}</text>
+    <g {caret_attrs}>
+      <rect x="{PAD + tw(title, TITLE_FS) + 6:.1f}" y="{Y_TITLE - 30}" width="12" height="34"
+            fill="{ACCENT}"{f' class="blink"' if AT is None else ''}/>
+    </g>
+
+    <!-- subtítulo -->
+    <text x="{PAD}" y="{Y_SUB}" font-size="14.5" fill="{DIM}"
+          {fade(1.55, "sans")}>{esc(subtitle)}</text>
+
+    <!-- stats / pills / terminal / cta -->
+    <g {fade(1.70)}>
+{stats_svg}    </g>
+    <g {fade(1.85)}>
+{pill_svg}    </g>
+    <g {fade(2.00)}>
+{term_svg}
+    </g>
+    <g {fade(2.15)}>
+{cta_svg}
+    </g>
+
+    <rect {sweep_attrs} x="0" width="{W}" height="2" fill="url(#sweep-line)"
+          filter="url(#soft)"/>
   </g>
 </svg>
 """
 
-out = pathlib.Path(__file__).resolve().parent.parent / "assets" / "hero.svg"
+name = "hero.svg"
+if AT is not None:
+    name = "hero-frame.svg" if "--frame" in sys.argv else "hero-at.svg"
+out = pathlib.Path(__file__).resolve().parent.parent / "assets" / name
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(svg, encoding="utf-8")
-print(f"escrito {out} ({len(svg)} bytes)")
+print(f"escrito {out} ({len(svg)} bytes, {len(streams)} streams)")
