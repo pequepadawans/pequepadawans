@@ -33,7 +33,7 @@ attack paths. Top 100 in Spain on Hack The Box.
 | certification | issuer |
 | :--- | :--- |
 | CRTO — Certified Red Team Operator · [review](https://pequepadawans.pages.dev/posts/crto-review) | Zero-Point Security |
-| CPTS — Certified Penetration Testing Specialist | Hack The Box |
+| CPTS — Certified Penetration Testing Specialist · [review](https://pequepadawans.pages.dev/posts/cpts-review) | Hack The Box |
 | CWI-RTO — Certified Windows Internals Red Team Operator | CyberWarfare Labs |
 | CPIA — Certified Process Injection Analyst | CyberWarfare Labs |
 | CRT-ID — Red Team Infra Developer | CyberWarfare Labs |
